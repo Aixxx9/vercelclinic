@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Clinic Management System</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      color: #2d3748;
+      line-height: 1.6;
+      position: relative;
+      overflow-x: hidden;
+    }
+    
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: 
+        radial-gradient(circle at 20% 20%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 40% 40%, rgba(139, 92, 246, 0.2) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: -1;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 40px auto;
+      padding: 0;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      border-radius: 24px;
+      box-shadow: 
+        0 25px 50px -12px rgba(0, 0, 0, 0.25),
+        0 0 0 1px rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      overflow: hidden;
+      position: relative;
+    }
+    
+    .container::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: linear-gradient(90deg, #8b5cf6, #a855f7, #c084fc, #e879f9);
+    }
+    
+    .container-content {
+      padding: 50px;
+    }
+    
+    .header {
+      text-align: center;
+      margin-bottom: 50px;
+      position: relative;
+    }
+    
+    .header::after {
+      content: '';
+      position: absolute;
+      bottom: -20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100px;
+      height: 3px;
+      background: linear-gradient(90deg, #8b5cf6, #a855f7);
+      border-radius: 2px;
+    }
+    
+    h1 {
+      color: #1a202c;
+      font-size: 3.2rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -1px;
+    }
+    
+    .subtitle {
+      color: #718096;
+      font-size: 1.1rem;
+      font-weight: 400;
+      margin-top: 8px;
+    }
+    
+    h2 {
+      color: #2d3748;
+      font-size: 2.4rem;
+      font-weight: 600;
+      margin-bottom: 40px;
+      text-align: center;
+      position: relative;
+    }
+    
+    h2 i {
+      margin-right: 15px;
+      color: #8b5cf6;
+      font-size: 2rem;
+    }
+    
+    h3 {
+      color: #4a5568;
+      font-size: 1.6rem;
+      font-weight: 600;
+      margin: 40px 0 25px 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    h3::before {
+      content: '';
+      width: 4px;
+      height: 30px;
+      background: linear-gradient(135deg, #8b5cf6, #a855f7);
+      border-radius: 2px;
+    }
+    
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 32px;
+      margin: 10px;
+      border: none;
+      background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 10px 25px -5px rgba(139, 92, 246, 0.4);
+      position: relative;
+      overflow: hidden;
+      text-transform: none;
+      letter-spacing: 0.3px;
+    }
+    
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.5s;
+    }
+    
+    .btn:hover::before {
+      left: 100%;
+    }
+    
+    .btn:hover {
+      background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+      transform: translateY(-3px);
+      box-shadow: 0 20px 40px -5px rgba(139, 92, 246, 0.5);
+    }
+    
+    .btn:active {
+      transform: translateY(-1px);
+    }
+    
+    .btn-secondary {
+      background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
+      box-shadow: 0 10px 25px -5px rgba(107, 114, 128, 0.4);
+    }
+    
+    .btn-secondary:hover {
+      background: linear-gradient(135deg, #4b5563 0%, #374151 100%);
+      box-shadow: 0 20px 40px -5px rgba(107, 114, 128, 0.5);
+    }
+    
+    .btn-danger {
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      box-shadow: 0 10px 25px -5px rgba(239, 68, 68, 0.4);
+    }
+    
+    .btn-danger:hover {
+      background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+      box-shadow: 0 20px 40px -5px rgba(239, 68, 68, 0.5);
+    }
+    
+    .btn-success {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      box-shadow: 0 10px 25px -5px rgba(16, 185, 129, 0.4);
+    }
+    
+    .btn-success:hover {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      box-shadow: 0 20px 40px -5px rgba(16, 185, 129, 0.5);
+    }
+    
+    .input-group {
+      position: relative;
+      margin-bottom: 25px;
+    }
+    
+    .input-group i {
+      position: absolute;
+      left: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #9ca3af;
+      font-size: 16px;
+      z-index: 2;
+    }
+    
+    input, select {
+      width: 100%;
+      padding: 18px 18px 18px 50px;
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      font-size: 16px;
+      background: #ffffff;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      color: #2d3748;
+      font-weight: 400;
+    }
+    
+    input:focus, select:focus {
+      outline: none;
+      border-color: #8b5cf6;
+      background: #ffffff;
+      box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.1);
+      transform: translateY(-1px);
+    }
+    
+    input::placeholder {
+      color: #a0aec0;
+      font-weight: 400;
+    }
+    
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 25px;
+      margin-bottom: 30px;
+    }
+    
+    .table-container {
+      background: #ffffff;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08);
+      margin-top: 30px;
+      border: 1px solid #e2e8f0;
+    }
+    
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+    
+    thead {
+      background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+    }
+    
+    th {
+      color: #ffffff;
+      padding: 24px 20px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      position: relative;
+    }
+    
+    th::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      top: 25%;
+      height: 50%;
+      width: 1px;
+      background: rgba(255, 255, 255, 0.2);
+    }
+    
+    th:last-child::after {
+      display: none;
+    }
+    
+    tbody tr {
+      transition: all 0.2s ease;
+    }
+    
+    tbody tr:nth-child(even) {
+      background: #f8fafc;
+    }
+    
+    tbody tr:hover {
+      background: #f1f5f9;
+      transform: scale(1.01);
+    }
+    
+    td {
+      padding: 20px;
+      text-align: center;
+      color: #4a5568;
+      font-size: 15px;
+      font-weight: 500;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    
+    tr:last-child td {
+      border-bottom: none;
+    }
+    
+    .hidden { 
+      display: none; 
+    }
+    
+    .button-group {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 15px;
+      margin-top: 40px;
+      padding-top: 30px;
+      border-top: 2px solid #e2e8f0;
+      flex-wrap: wrap;
+    }
+    
+    .main-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      flex-wrap: wrap;
+      margin-top: 30px;
+    }
+    
+    .main-buttons .btn {
+      min-width: 200px;
+      padding: 20px 40px;
+      font-size: 16px;
+    }
+    
+    .client-info {
+      background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+      padding: 35px;
+      border-radius: 20px;
+      margin-bottom: 35px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+    }
+    
+    .client-info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+    }
+    
+    .info-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 15px;
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+    
+    .info-item i {
+      color: #8b5cf6;
+      font-size: 18px;
+      width: 20px;
+    }
+    
+    .info-item .label {
+      color: #6b7280;
+      font-weight: 600;
+      min-width: 60px;
+    }
+    
+    .info-item .value {
+      color: #1f2937;
+      font-weight: 500;
+    }
+    
+    .stats-card {
+      background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+      border-radius: 16px;
+      padding: 25px;
+      text-align: center;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+      border: 1px solid #e2e8f0;
+      transition: transform 0.2s ease;
+    }
+    
+    .stats-card:hover {
+      transform: translateY(-5px);
+    }
+    
+    .page-transition {
+      animation: fadeInUp 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .loading-spinner {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid #8b5cf6;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: #6b7280;
+    }
+    
+    .empty-state i {
+      font-size: 4rem;
+      color: #d1d5db;
+      margin-bottom: 20px;
+    }
+    
+    @media (max-width: 968px) {
+      .container {
+        margin: 20px;
+        border-radius: 16px;
+      }
+      
+      .container-content {
+        padding: 30px;
+      }
+      
+      h1 {
+        font-size: 2.4rem;
+      }
+      
+      h2 {
+        font-size: 2rem;
+      }
+      
+      .main-buttons {
+        flex-direction: column;
+        align-items: center;
+      }
+      
+      .main-buttons .btn {
+        width: 100%;
+        max-width: 300px;
+      }
+      
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .client-info-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .button-group {
+        flex-direction: column;
+      }
+      
+      .button-group .btn {
+        width: 100%;
+        max-width: 300px;
+      }
+      
+      th, td {
+        padding: 15px 10px;
+        font-size: 14px;
+      }
+    }
+    
+    @media (max-width: 640px) {
+      .container-content {
+        padding: 20px;
+      }
+      
+      h1 {
+        font-size: 2rem;
+      }
+      
+      input, select {
+        padding: 15px 15px 15px 45px;
+      }
+      
+      .input-group i {
+        left: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Landing Page -->
+  <div class="container page-transition" id="landingPage">
+    <div class="container-content">
+      <div class="header">
+        <h1><i class="fas fa-clinic-medical" style="margin-right: 15px; color: #8b5cf6;"></i>Clinic Management System</h1>
+        <p class="subtitle">Professional Healthcare Management Solution</p>
+      </div>
+      <div class="main-buttons">
+        <button class="btn btn-success" onclick="showPage('newClientPage')">
+          <i class="fas fa-user-plus"></i>
+          New Client Registration
+        </button>
+        <button class="btn" onclick="showPage('clientListPage')">
+          <i class="fas fa-users"></i>
+          View Client Directory
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- New Client Form -->
+  <div class="container hidden page-transition" id="newClientPage">
+    <div class="container-content">
+      <div class="header">
+        <h2><i class="fas fa-user-plus"></i>New Client Registration</h2>
+      </div>
+      <div class="form-grid">
+        <div class="input-group">
+          <i class="fas fa-user"></i>
+          <input type="text" id="fullName" placeholder="Full Name">
+        </div>
+        <div class="input-group">
+          <i class="fas fa-birthday-cake"></i>
+          <input type="number" id="age" placeholder="Age">
+        </div>
+        <div class="input-group">
+          <i class="fas fa-venus-mars"></i>
+          <select id="gender">
+            <option value="">Select Gender</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <i class="fas fa-phone"></i>
+          <input type="text" id="contact" placeholder="Contact Number">
+        </div>
+        <div class="input-group">
+          <i class="fas fa-calendar"></i>
+          <input type="date" id="birthdate">
+        </div>
+        <div class="input-group">
+          <i class="fas fa-heart"></i>
+          <select id="status">
+            <option value="">Select Status</option>
+            <option value="Single">Single</option>
+            <option value="Married">Married</option>
+          </select>
+        </div>
+      </div>
+      <div class="button-group">
+        <button class="btn btn-success" onclick="saveClient()">
+          <i class="fas fa-save"></i>
+          Save Client
+        </button>
+        <button class="btn btn-secondary" onclick="showPage('landingPage')">
+          <i class="fas fa-arrow-left"></i>
+          Back to Home
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Client List -->
+  <div class="container hidden page-transition" id="clientListPage">
+    <div class="container-content">
+      <div class="header">
+        <h2><i class="fas fa-users"></i>Client Directory</h2>
+      </div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th><i class="fas fa-user"></i> Name</th>
+              <th><i class="fas fa-birthday-cake"></i> Age</th>
+              <th><i class="fas fa-phone"></i> Contact</th>
+              <th><i class="fas fa-cogs"></i> Action</th>
+            </tr>
+          </thead>
+          <tbody id="clientTable"></tbody>
+        </table>
+      </div>
+      <div class="button-group">
+        <button class="btn btn-secondary" onclick="showPage('landingPage')">
+          <i class="fas fa-home"></i>
+          Back to Home
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- View Client -->
+  <div class="container hidden page-transition" id="viewClientPage">
+    <div class="container-content">
+      <div class="header">
+        <h2><i class="fas fa-user-circle"></i>Client Profile</h2>
+      </div>
+      <div class="client-info">
+        <div class="client-info-grid">
+          <div class="info-item">
+            <i class="fas fa-user"></i>
+            <span class="label">Name:</span>
+            <span class="value" id="vcName"></span>
+          </div>
+          <div class="info-item">
+            <i class="fas fa-birthday-cake"></i>
+            <span class="label">Age:</span>
+            <span class="value" id="vcAge"></span>
+          </div>
+          <div class="info-item">
+            <i class="fas fa-venus-mars"></i>
+            <span class="label">Gender:</span>
+            <span class="value" id="vcGender"></span>
+          </div>
+          <div class="info-item">
+            <i class="fas fa-phone"></i>
+            <span class="label">Contact:</span>
+            <span class="value" id="vcContact"></span>
+          </div>
+          <div class="info-item">
+            <i class="fas fa-heart"></i>
+            <span class="label">Status:</span>
+            <span class="value" id="vcStatus"></span>
+          </div>
+        </div>
+      </div>
+      <h3><i class="fas fa-history"></i>Session History</h3>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th><i class="fas fa-calendar"></i> Date</th>
+              <th><i class="fas fa-dollar-sign"></i> Amount</th>
+              <th><i class="fas fa-balance-scale"></i> Balance</th>
+              <th><i class="fas fa-cogs"></i> Action</th>
+            </tr>
+          </thead>
+          <tbody id="sessionTable"></tbody>
+        </table>
+      </div>
+      <div class="button-group">
+        <button class="btn btn-success" onclick="showAddSession()">
+          <i class="fas fa-plus"></i>
+          Add Session
+        </button>
+        <button class="btn btn-danger" onclick="deleteClient()">
+          <i class="fas fa-trash"></i>
+          Delete Client
+        </button>
+        <button class="btn btn-secondary" onclick="showPage('clientListPage')">
+          <i class="fas fa-arrow-left"></i>
+          Back to Directory
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add/Edit Session -->
+  <div class="container hidden page-transition" id="sessionPage">
+    <div class="container-content">
+      <div class="header">
+        <h2 id="sessionTitle"><i class="fas fa-plus"></i>Add Session</h2>
+      </div>
+      <div class="form-grid">
+        <div class="input-group">
+          <i class="fas fa-calendar"></i>
+          <input type="date" id="sessionDate">
+        </div>
+        <div class="input-group">
+          <i class="fas fa-dollar-sign"></i>
+          <input type="number" id="sessionAmount" placeholder="Session Amount">
+        </div>
+        <div class="input-group">
+          <i class="fas fa-balance-scale"></i>
+          <input type="number" id="sessionBalance" placeholder="Current Balance">
+        </div>
+      </div>
+      <div class="button-group">
+        <button class="btn btn-success" id="saveSessionBtn" onclick="saveSession()">
+          <i class="fas fa-save"></i>
+          Save Session
+        </button>
+        <button class="btn btn-secondary" onclick="showPage('viewClientPage')">
+          <i class="fas fa-times"></i>
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase + App Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+    import { getFirestore, collection, addDoc, getDocs, doc, getDoc, deleteDoc, updateDoc } 
+      from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+
+    // Firebase Config
+    const firebaseConfig = {
+      apiKey: "AIzaSyD5jD2FZ7dPIGzX9A_3Om2CrRvqqq4xs5c",
+      authDomain: "clinicsystem-664c5.firebaseapp.com",
+      projectId: "clinicsystem-664c5",
+      storageBucket: "clinicsystem-664c5.appspot.com",
+      messagingSenderId: "939547536965",
+      appId: "1:939547536965:web:7ec40ff49ba37d6bd7bd2c"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    let currentClientId = null;
+    let editingSessionId = null;
+
+    // Page Switching
+    window.showPage = function(pageId) {
+      document.querySelectorAll(".container").forEach(div => div.classList.add("hidden"));
+      const targetPage = document.getElementById(pageId);
+      targetPage.classList.remove("hidden");
+      targetPage.classList.add("page-transition");
+      if (pageId === "clientListPage") loadClients();
+    }
+
+    // Save New Client
+    window.saveClient = async function() {
+      const client = {
+        fullName: document.getElementById("fullName").value,
+        age: document.getElementById("age").value,
+        gender: document.getElementById("gender").value,
+        contact: document.getElementById("contact").value,
+        birthdate: document.getElementById("birthdate").value,
+        status: document.getElementById("status").value
+      };
+      await addDoc(collection(db, "clients"), client);
+      alert("Client saved successfully!");
+      showPage('clientListPage');
+    }
+
+    // Load Client List
+    async function loadClients() {
+      const snapshot = await getDocs(collection(db, "clients"));
+      const table = document.getElementById("clientTable");
+      table.innerHTML = "";
+      snapshot.forEach(docSnap => {
+        const client = docSnap.data();
+        table.innerHTML += `
+          <tr>
+            <td>${client.fullName}</td>
+            <td>${client.age}</td>
+            <td>${client.contact}</td>
+            <td><button class="btn" onclick="viewClient('${docSnap.id}')"><i class="fas fa-eye"></i> View</button></td>
+          </tr>
+        `;
+      });
+    }
+
+    // View Client Details
+    window.viewClient = async function(id) {
+      currentClientId = id;
+      const docRef = await getDoc(doc(db, "clients", id));
+      const client = docRef.data();
+      document.getElementById("vcName").innerText = client.fullName;
+      document.getElementById("vcAge").innerText = client.age;
+      document.getElementById("vcGender").innerText = client.gender;
+      document.getElementById("vcContact").innerText = client.contact;
+      document.getElementById("vcStatus").innerText = client.status;
+
+      loadSessions(id);
+      showPage("viewClientPage");
+    }
+
+    // Delete Client
+    window.deleteClient = async function() {
+      if (confirm("Are you sure you want to delete this client? This action cannot be undone.")) {
+        await deleteDoc(doc(db, "clients", currentClientId));
+        alert("Client deleted successfully!");
+        showPage("clientListPage");
+      }
+    }
+
+    // Load Sessions
+    async function loadSessions(clientId) {
+      const sessionSnap = await getDocs(collection(db, "clients", clientId, "sessions"));
+      const table = document.getElementById("sessionTable");
+      table.innerHTML = "";
+      sessionSnap.forEach(docSnap => {
+        const s = docSnap.data();
+        table.innerHTML += `
+          <tr>
+            <td>${s.date}</td>
+            <td>$${s.amount}</td>
+            <td>$${s.balance}</td>
+            <td>
+              <button class="btn" onclick="editSession('${docSnap.id}', '${s.date}', '${s.amount}', '${s.balance}')">
+                <i class="fas fa-edit"></i> Edit
+              </button>
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    // Add Session Page
+    window.showAddSession = function() {
+      editingSessionId = null;
+      document.getElementById("sessionTitle").innerHTML = '<i class="fas fa-plus"></i>Add Session';
+      document.getElementById("sessionDate").value = "";
+      document.getElementById("sessionAmount").value = "";
+      document.getElementById("sessionBalance").value = "";
+      showPage("sessionPage");
+    }
+
+    // Edit Session
+    window.editSession = function(id, date, amount, balance) {
+      editingSessionId = id;
+      document.getElementById("sessionTitle").innerHTML = '<i class="fas fa-edit"></i>Edit Session';
+      document.getElementById("sessionDate").value = date;
+      document.getElementById("sessionAmount").value = amount;
+      document.getElementById("sessionBalance").value = balance;
+      showPage("sessionPage");
+    }
+
+    // Save Session
+    window.saveSession = async function() {
+      const session = {
+        date: document.getElementById("sessionDate").value,
+        amount: document.getElementById("sessionAmount").value,
+        balance: document.getElementById("sessionBalance").value
+      };
+      const sessionsRef = collection(db, "clients", currentClientId, "sessions");
+      if (editingSessionId) {
+        await updateDoc(doc(sessionsRef, editingSessionId), session);
+        alert("Session updated successfully!");
+      } else {
+        await addDoc(sessionsRef, session);
+        alert("Session added successfully!");
+      }
+      showPage("viewClientPage");
+      loadSessions(currentClientId);
+    }
+    
+    // Add smooth scrolling and enhanced interactions
+    document.addEventListener('DOMContentLoaded', function() {
+      // Add ripple effect to buttons
+      document.querySelectorAll('.btn').forEach(button => {
+        button.addEventListener('click', function(e) {
+          const ripple = document.createElement('span');
+          const rect = this.getBoundingClientRect();
+          const size = Math.max(rect.width, rect.height);
+          const x = e.clientX - rect.left - size / 2;
+          const y = e.clientY - rect.top - size / 2;
+          
+          ripple.style.cssText = `
+            position: absolute;
+            width: ${size}px;
+            height: ${size}px;
+            left: ${x}px;
+            top: ${y}px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            transform: scale(0);
+            animation: ripple 0.6s linear;
+            pointer-events: none;
+          `;
+          
+          this.appendChild(ripple);
+          
+          setTimeout(() => {
+            ripple.remove();
+          }, 600);
+        });
+      });
+      
+      // Add CSS for ripple animation
+      const style = document.createElement('style');
+      style.textContent = `
+        @keyframes ripple {
+          to {
+            transform: scale(4);
+            opacity: 0;
+          }
+        }
+        .btn {
+          position: relative;
+          overflow: hidden;
+        }
+      `;
+      document.head.appendChild(style);
+    });
+  </script>
+</body>
+</html>
